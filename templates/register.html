@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IT 02-2 — Register</title>
+</head>
+<body>
+  <h1>Register</h1>
+  <p id="client-error" style="color:red;display:none"></p>
+  <form id="register-form">
+    <p>
+      <label for="username">Username</label><br>
+      <input id="username" name="username" type="text" required minlength="3" autocomplete="username">
+    </p>
+    <p>
+      <label for="password">Password</label><br>
+      <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password">
+    </p>
+    <p>
+      <label for="confirm_password">Confirm password</label><br>
+      <input id="confirm_password" name="confirm_password" type="password" required minlength="8" autocomplete="new-password">
+    </p>
+    <p>
+      <button type="submit">Register</button>
+    </p>
+  </form>
+  <p><a href="/">Back to login</a></p>
+  <script>
+    (function () {
+      var form = document.getElementById('register-form');
+      var errEl = document.getElementById('client-error');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        errEl.style.display = 'none';
+        var fd = new FormData(form);
+        fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: fd.get('username'),
+            password: fd.get('password'),
+            confirm_password: fd.get('confirm_password')
+          })
+        }).then(function (res) {
+          return res.json().then(function (body) {
+            return { res: res, body: body };
+          });
+        }).then(function (x) {
+          if (!x.res.ok) {
+            errEl.textContent = (x.body && x.body.error) ? x.body.error : ('HTTP ' + x.res.status);
+            errEl.style.display = 'block';
+            return;
+          }
+          window.location.href = '/';
+        }).catch(function () {
+          errEl.textContent = 'Network error';
+          errEl.style.display = 'block';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

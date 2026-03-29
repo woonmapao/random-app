@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IT 02-1 — Login</title>
+</head>
+<body>
+  <h1>Login</h1>
+  <p id="client-error" style="color:red;display:none"></p>
+  <form id="login-form">
+    <p>
+      <label for="username">Username</label><br>
+      <input id="username" name="username" type="text" required autocomplete="username">
+    </p>
+    <p>
+      <label for="password">Password</label><br>
+      <input id="password" name="password" type="password" required autocomplete="current-password">
+    </p>
+    <p>
+      <button type="submit">Login</button>
+    </p>
+  </form>
+  <p>
+    <a href="/register"><button type="button">สมัครสมาชิก</button></a>
+  </p>
+  <script>
+    (function () {
+      var form = document.getElementById('login-form');
+      var errEl = document.getElementById('client-error');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        errEl.style.display = 'none';
+        var fd = new FormData(form);
+        fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: fd.get('username'),
+            password: fd.get('password')
+          })
+        }).then(function (res) {
+          return res.json().then(function (body) {
+            return { res: res, body: body };
+          });
+        }).then(function (x) {
+          if (!x.res.ok) {
+            errEl.textContent = (x.body && x.body.error) ? x.body.error : ('HTTP ' + x.res.status);
+            errEl.style.display = 'block';
+            return;
+          }
+          sessionStorage.setItem('access_token', x.body.access_token);
+          sessionStorage.setItem('refresh_token', x.body.refresh_token);
+          window.location.href = '/dashboard';
+        }).catch(function () {
+          errEl.textContent = 'Network error';
+          errEl.style.display = 'block';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

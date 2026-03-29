@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IT 02-3 — Dashboard</title>
+</head>
+<body>
+  <h1>Dashboard</h1>
+  <p id="welcome">Loading…</p>
+  <p id="meta" style="color:#444;font-size:small"></p>
+  <p>
+    <button type="button" id="btn-refresh">Rotate tokens (POST /api/refresh)</button>
+    <button type="button" id="btn-logout">Logout</button>
+  </p>
+  <script>
+    (function () {
+      var welcome = document.getElementById('welcome');
+      var meta = document.getElementById('meta');
+
+      function authHeader() {
+        var t = sessionStorage.getItem('access_token');
+        return t ? { 'Authorization': 'Bearer ' + t } : {};
+      }
+
+      function goLogin() {
+        sessionStorage.clear();
+        window.location.href = '/';
+      }
+
+      function loadMe() {
+        var token = sessionStorage.getItem('access_token');
+        if (!token) {
+          goLogin();
+          return;
+        }
+        fetch('/api/me', { headers: authHeader() }).then(function (res) {
+          if (res.status === 401) {
+            goLogin();
+            return null;
+          }
+          return res.json();
+        }).then(function (data) {
+          if (!data) return;
+          welcome.textContent = 'Welcome, ' + data.username;
+          meta.textContent = 'Protected by JWT: access token was sent in the Authorization header to GET /api/me.';
+        }).catch(function () {
+          welcome.textContent = 'Could not load profile.';
+        });
+      }
+
+      document.getElementById('btn-logout').addEventListener('click', goLogin);
+
+      document.getElementById('btn-refresh').addEventListener('click', function () {
+        var rt = sessionStorage.getItem('refresh_token');
+        if (!rt) {
+          goLogin();
+          return;
+        }
+        fetch('/api/refresh', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: rt })
+        }).then(function (res) {
+          return res.json().then(function (body) {
+            return { res: res, body: body };
+          });
+        }).then(function (x) {
+          if (!x.res.ok) {
+            alert((x.body && x.body.error) ? x.body.error : 'Refresh failed');
+            return;
+          }
+          sessionStorage.setItem('access_token', x.body.access_token);
+          sessionStorage.setItem('refresh_token', x.body.refresh_token);
+          meta.textContent = 'Tokens rotated via POST /api/refresh (refresh_token in JSON body).';
+          loadMe();
+        }).catch(function () {
+          alert('Network error');
+        });
+      });
+
+      loadMe();
+    })();
+  </script>
+</body>
+</html>
