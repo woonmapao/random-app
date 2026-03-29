@@ -69,5 +69,6 @@ func main() {
 	app.Get("/dashboard", templates.Dashboard)
 	app.Get("/api/me", jwtMgr.RequireAccess(), authHTTP.Me)
 
+	log.Printf("listening on %s", cfg.Port)
 	log.Fatal(app.Listen(cfg.Port))
 }

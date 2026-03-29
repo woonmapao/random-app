@@ -1,0 +1,10 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+*.md
+docker-compose.yml
+.cursor
+terminals
+**/*_test.go

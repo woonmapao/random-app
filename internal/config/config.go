@@ -4,14 +4,12 @@ package config
 import (
 	"fmt"
 	"os"
-	"strconv"
 )
 
 type Config struct {
-	Port          string
-	DatabaseURL   string
-	JWTSecret     string
-	SecureCookies bool
+	Port        string
+	DatabaseURL string
+	JWTSecret   string
 }
 
 // Load reads configuration from environment variables and validates required fields.
@@ -34,8 +32,8 @@ func Load() (*Config, error) {
 		if dbPort == "" {
 			dbPort = "5432"
 		}
-		if host == "" || user == "" || pass == "" || name == "" {
-			return nil, fmt.Errorf("DB_HOST, DB_USER, DB_PASSWORD, DB_NAME must be set")
+		if host == "" || user == "" || name == "" {
+			return nil, fmt.Errorf("DATABASE_URL or DB_HOST, DB_USER, DB_NAME must be set")
 		}
 		dbURL = fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=disable",
 			host, dbPort, user, pass, name)
@@ -49,18 +47,9 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("JWT_SECRET must be at least 32 characters")
 	}
 
-	secure := false
-	if v := os.Getenv("ENV"); v == "production" {
-		secure = true
-	}
-	if v, err := strconv.ParseBool(os.Getenv("SECURE_COOKIES")); err == nil {
-		secure = v
-	}
-
 	return &Config{
-		Port:          port,
-		DatabaseURL:   dbURL,
-		JWTSecret:     secret,
-		SecureCookies: secure,
+		Port:        port,
+		DatabaseURL: dbURL,
+		JWTSecret:   secret,
 	}, nil
 }
